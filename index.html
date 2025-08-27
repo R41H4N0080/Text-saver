@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Info Manager</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #1c1c2e;
+  color: #f0f0f0;
+}
+.container {
+  width: 95%;
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #2a2a3f;
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #5cc8ff;
+}
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+  color: #9aa8c6;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  background: #3a3a5a;
+  color: #f0f0f0;
+}
+textarea { resize: vertical; }
+select {
+  appearance: none;
+  background: #3a3a5a url("data:image/svg+xml,%3Csvg fill='white' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='70,105 0,35 140,35'/%3E%3C/svg%3E") no-repeat right 10px center;
+  background-size: 14px;
+  cursor: pointer;
+}
+button {
+  margin-top: 15px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #5cc8ff;
+  color: #1c1c2e;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s;
+}
+button:hover { background: #4ab0e6; }
+.upload-area {
+  border: 2px dashed #5cc8ff;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: #9aa8c6;
+  padding: 25px;
+  border-radius: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  word-break: break-word;
+  background: #2a2a3f;
+}
+.upload-area.dragover { background: rgba(92,200,255,0.2); }
+#cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  margin-top: 25px;
+}
+.card {
+  background: #3f3f6a;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeIn 0.5s forwards;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.6); }
+.card h3 { 
+  margin:0 0 10px 0; 
+  color:#5cc8ff; 
+  display:flex; 
+  justify-content:space-between; 
+  align-items:center; 
+}
+.card p { 
+  margin: 6px 0; 
+  font-size: 14px; 
+  display:flex; 
+  justify-content:space-between; 
+  align-items:center; 
+}
+.copy-btn { cursor: pointer; color: #5cc8ff; margin-left: 10px; }
+.show-btn { cursor:pointer; font-size:12px; margin-left:5px; color:#5cc8ff; }
+@keyframes fadeIn { to { opacity:1; transform:translateY(0); } }
+
+@media (max-width: 640px) {
+  .container { padding: 15px; }
+  input, select, textarea, .upload-area, button { font-size: 13px; padding: 10px; }
+  .card p { font-size: 13px; }
+  .show-btn { font-size:11px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>Account Info Manager</h2>
+  
+  <label>Platform</label>
+  <select id="platform">
+    <option>Facebook</option>
+    <option>Gmail</option>
+    <option>TikTok</option>
+    <option>Instagram</option>
+  </select>
+  
+  <label>Account Name</label>
+  <input type="text" id="accountName" placeholder="John Doe">
+  
+  <label>User</label>
+  <input type="text" id="user" placeholder="john123">
+  
+  <label>Number</label>
+  <input type="text" id="number" placeholder="+880123456789">
+  
+  <label>Gmail</label>
+  <input type="email" id="gmail" placeholder="john@example.com">
+  
+  <label>Password</label>
+  <input type="password" id="password" placeholder="********">
+  
+  <label>2FA Key</label>
+  <input type="text" id="twoFAKey" placeholder="ABCD-1234">
+  
+  <label>2FA Code</label>
+  <input type="text" id="twoFACode" placeholder="567890">
+  
+  <label>Date of Birth</label>
+  <input type="date" id="dob">
+  
+  <label>Images Link</label>
+  <input type="text" id="images" placeholder="https://example.com/image.jpg">
+  
+  <label>Note</label>
+  <textarea id="note" rows="3" placeholder="Additional notes here"></textarea>
+  
+  <button onclick="downloadTxt()">Download TXT</button>
+  <button onclick="downloadJSON()">Download JSON</button>
+  
+  <label style="margin-top:20px;">Upload TXT/JSON</label>
+  <div class="upload-area" id="uploadArea">Drag & Drop or Click to Upload</div>
+  <input type="file" id="fileUpload" accept=".txt,.json" style="display:none;">
+  
+  <div id="cards"></div>
+</div>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileUpload');
+
+uploadArea.addEventListener('click', () => fileInput.click());
+
+uploadArea.addEventListener('dragover', e => {
+  e.preventDefault();
+  uploadArea.classList.add('dragover');
+});
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  handleUpload({ target:{ files: e.dataTransfer.files } });
+});
+
+fileInput.addEventListener('change', handleUpload);
+
+function downloadTxt() {
+  const data = getFormData();
+  let txtContent = '';
+  for (const key in data) { txtContent += `${key} - ${data[key]}\n`; }
+  downloadFile(txtContent, 'account_info.txt', 'text/plain');
+}
+
+function downloadJSON() {
+  const data = getFormData();
+  downloadFile(JSON.stringify(data,null,2), 'account_info.json', 'application/json');
+}
+
+function getFormData() {
+  return {
+    Platform: document.getElementById('platform').value,
+    'Account Name': document.getElementById('accountName').value,
+    User: document.getElementById('user').value,
+    Number: document.getElementById('number').value,
+    Gmail: document.getElementById('gmail').value,
+    Password: document.getElementById('password').value,
+    '2FA Key': document.getElementById('twoFAKey').value,
+    '2FA Code': document.getElementById('twoFACode').value,
+    DOB: document.getElementById('dob').value,
+    'Images Link': document.getElementById('images').value,
+    Note: document.getElementById('note').value
+  };
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function handleUpload(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    let dataArray = [];
+    if(file.type==="application/json"||file.name.endsWith('.json')) {
+      try { dataArray.push(JSON.parse(e.target.result)); }
+      catch{ alert("Invalid JSON file"); return; }
+    } else {
+      const lines = e.target.result.split('\n').filter(l=>l.trim());
+      let obj={};
+      lines.forEach(line=>{
+        const [key,...rest]=line.split(' - ');
+        obj[key.trim()] = rest.join(' - ').trim();
+      });
+      dataArray.push(obj);
+    }
+    displayCards(dataArray);
+  };
+  reader.readAsText(file);
+}
+
+function displayCards(dataArray){
+  const container = document.getElementById('cards');
+  container.innerHTML='';
+  dataArray.forEach((data,i)=>{
+    const card = document.createElement('div');
+    card.className='card';
+    card.style.animationDelay=`${i*0.1}s`;
+    let html = `<h3>${data['Account Name']||data.AccountName||'Account'}</h3>`;
+    for(const key in data){
+      let value = data[key];
+      let isSensitive = key.toLowerCase().includes('password') || key.toLowerCase().includes('2fa');
+      let displayValue = isSensitive ? '●●●●●●' : value;
+      let showBtn = isSensitive ? `<span class="show-btn" onclick="toggleShow(this)">Show</span>` : '';
+      html += `<p><span class="key">${key}:</span> <span class="value" data-real="${value}">${displayValue}</span>${showBtn} <i class="fa-regular fa-copy copy-btn" onclick="copyData(this)"></i></p>`;
+    }
+    card.innerHTML = html;
+    container.appendChild(card);
+  });
+}
+
+function copyData(el){
+  const value = el.parentElement.querySelector('.value').dataset.real;
+  navigator.clipboard.writeText(value).then(()=>alert('Copied!'));
+}
+
+function toggleShow(el){
+  const span = el.parentElement.querySelector('.value');
+  if(el.innerText==='Show'){
+    span.innerText = span.dataset.real;
+    el.innerText='Hide';
+  } else {
+    span.innerText = '●●●●●●'
+    el.innerText='Show';
+  }
+}
+</script>
+</body>
+  </html>
